@@ -204,6 +204,9 @@ function PracticeRunner({ drill, isDaily }: { drill: Drill; isDaily: boolean }) 
   const capture = useToneCapture();
   const [saved, setSaved] = useState(false);
   const [priorBestScore, setPriorBestScore] = useState<number | null>(null);
+  const [previousBestAtResult, setPreviousBestAtResult] = useState<
+    { bestScore: number; attemptCount: number } | null | undefined
+  >();
   // The user's own context: what this take is responding to or opening.
   const [context, setContext] = useState("");
   const [expandedFactor, setExpandedFactor] = useState<
@@ -255,6 +258,16 @@ function PracticeRunner({ drill, isDaily }: { drill: Drill; isDaily: boolean }) 
   // Pacing guidance against the drill's suggested length.
   const pace = paceStatus(capture.elapsedMs, targetMs);
   const pct = pacePct(capture.elapsedMs, targetMs);
+  const previousBest = currentDrillStats;
+  if (!capture.analysis && previousBestAtResult !== undefined) {
+    setPreviousBestAtResult(undefined);
+  } else if (
+    capture.analysis &&
+    drillStats !== undefined &&
+    previousBestAtResult === undefined
+  ) {
+    setPreviousBestAtResult(previousBest ?? null);
+  }
   const strongestFactor = (
     [
       ["calm", capture.analysis?.calmScore ?? 0],
@@ -274,6 +287,7 @@ function PracticeRunner({ drill, isDaily }: { drill: Drill; isDaily: boolean }) 
     activeDeviceLabel,
     micMuted,
     audioUrl,
+    stop,
     reset,
   } = capture;
   const fillerCount = transcript.match(/\b(?:um+|uh+|er+|you know)\b/gi)?.length;
@@ -591,6 +605,47 @@ function PracticeRunner({ drill, isDaily }: { drill: Drill; isDaily: boolean }) 
                 </div>
                 <div className="nb bg-secondary p-4">
                   <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                    Compared with your previous takes
+                  </p>
+                  {previousBestAtResult === undefined ? (
+                    <p className="mt-2 text-sm text-muted-foreground">
+                      Loading your previous take details…
+                    </p>
+                  ) : previousBestAtResult ? (
+                    <p className="mt-2 text-sm leading-relaxed">
+                      Your score is{" "}
+                      <span className="font-bold">
+                        {analysis.overallScore - previousBestAtResult.bestScore >= 0
+                          ? "+"
+                          : ""}
+                        {analysis.overallScore - previousBestAtResult.bestScore}
+                      </span>{" "}
+                      compared with your previous best of{" "}
+                      <span className="font-bold">
+                        {previousBestAtResult.bestScore}
+                      </span>{" "}
+                      across {previousBestAtResult.attemptCount}{" "}
+                      {previousBestAtResult.attemptCount === 1
+                        ? "take"
+                        : "takes"}.
+                    </p>
+                  ) : (
+                    <p className="mt-2 text-sm leading-relaxed">
+                      This is your first saved take for this exercise. Save it
+                      to make a useful comparison next time.
+                    </p>
+                  )}
+                 <p className="mt-3 border-t border-dashed border-ink/20 pt-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                   Concrete next action
+                 </p>
+                 <p className="mt-1 text-sm leading-relaxed">
+                   {biggestLever(analysis).tip}
+                 </p>
+                 <p className="mt-3 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                   <Play className="size-3.5" />
+                   Listen back once before your next take
+                 </p>
+               </div>
                     Concrete next action
                   </p>
                   <p className="mt-2 text-sm leading-relaxed">{biggestLever(analysis).tip}</p>

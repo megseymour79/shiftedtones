@@ -58,6 +58,7 @@ interface UseToneCapture {
   start: (
     lastPeakRawRms?: number | null,
     deviceId?: string | null,
+    maximumDurationMs?: number,
     maxDurationMs?: number,
   ) => Promise<void>;
   stop: () => void;
@@ -204,6 +205,7 @@ export function useToneCapture(): UseToneCapture {
     }
     recorderRef.current = null;
     startingRef.current = false;
+    maximumDurationRef.current = undefined;
     maxDurationRef.current = null;
     meterLevelRef.current = 0;
     releaseAudioResources();
@@ -282,6 +284,11 @@ export function useToneCapture(): UseToneCapture {
     recognitionRef.current = null;
     const durationMs = capElapsedMs(
       performance.now() - startedAtRef.current,
+      maximumDurationRef.current,
+    );
+    setState("analyzing");
+    setLevel(0);
+    setElapsedMs(durationMs);
       maxDurationRef.current ?? undefined,
     );
     setElapsedMs(durationMs);
@@ -307,6 +314,7 @@ export function useToneCapture(): UseToneCapture {
     async (
       lastPeakRawRms?: number | null,
       deviceId?: string | null,
+      maximumDurationMs?: number,
       maxDurationMs?: number,
     ) => {
       // Double-start guard: rAF covers the recording phase; startingRef covers
@@ -323,8 +331,10 @@ export function useToneCapture(): UseToneCapture {
       }
       startingRef.current = true;
       const session = ++sessionRef.current;
-      maxDurationRef.current =
-        maxDurationMs && maxDurationMs > 0 ? maxDurationMs : null;
+      maximumDurationRef.current =
+        maximumDurationMs && maximumDurationMs > 0
+          ? maximumDurationMs
+          : undefined;
       setError(null);
       setAnalysis(null);
       framesRef.current = [];
@@ -527,6 +537,11 @@ export function useToneCapture(): UseToneCapture {
         const loop = () => {
           const now = performance.now();
           const elapsed = now - startedAtRef.current;
+          if (
+            maximumDurationRef.current !== undefined &&
+            elapsed >= maximumDurationRef.current
+          ) {
+            setElapsedMs(maximumDurationRef.current);
           if (maxDurationRef.current !== null && elapsed >= maxDurationRef.current) {
             setElapsedMs(maxDurationRef.current);
             stop();
@@ -621,6 +636,7 @@ export function useToneCapture(): UseToneCapture {
             );
             setLevel(meterLevelRef.current);
             setLivePitchHz(lastPitchRef.current);
+            setElapsedMs(capElapsedMs(elapsed, maximumDurationRef.current));
             setElapsedMs(capElapsedMs(elapsed, maxDurationRef.current ?? undefined));
           }
           rafRef.current = requestAnimationFrame(loop);

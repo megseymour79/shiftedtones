@@ -258,6 +258,35 @@ function RecentTakeRow({
               <p className="mt-1 text-sm leading-relaxed">{s.feedback}</p>
             </div>
           )}
+        </div>
+      )}
+      {open && s.scenario && (
+        <div className="border-t border-ink/10 px-6 py-4">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+            Your context note
+          </p>
+          <p className="mt-1 text-sm leading-relaxed">{s.scenario}</p>
+        </div>
+      )}
+      {open && s.transcript && (
+        <div className="border-t border-ink/10 px-6 py-4">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+            Transcript
+          </p>
+          <p className="mt-1 text-sm leading-relaxed">{s.transcript}</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function HistoryMetric({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+        {label}
+      </div>
+      <div className="font-display text-lg">{value}</div>
           {s.scenario && (
             <div className="col-span-full border-t border-ink/10 pt-3">
               <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
