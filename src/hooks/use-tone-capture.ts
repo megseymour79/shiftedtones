@@ -465,6 +465,7 @@ export function useToneCapture(): UseToneCapture {
               if (session === sessionRef.current && event.data.size > 0) {
                 chunks.push(event.data);
               }
+              if (event.data.size > 0) chunks.push(event.data);
             };
             recorder.onstop = () => {
               if (session !== sessionRef.current) return;
