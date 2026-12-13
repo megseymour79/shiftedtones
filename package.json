@@ -16,7 +16,7 @@
     "smoke-test": "node scripts/smoke-test.mjs"
   },
   "dependencies": {
-    "@convex-dev/auth": "^0.0.96",
+    "@convex-dev/auth": "^0.0.100",
     "@hookform/resolvers": "^5.2.2",
     "@jridgewell/trace-mapping": "^0.3.31",
     "@oslojs/crypto": "^1.0.1",
